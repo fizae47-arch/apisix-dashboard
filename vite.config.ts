@@ -80,6 +80,17 @@ export default defineConfig({
         // that is every language and the CSS, HTML and TypeScript workers.
         codeSplitting: {
           groups: [
+            // Vite routes every dynamic `import()` through a small preload
+            // helper. Monaco's JSON language loads its mode with `import()`,
+            // so the Monaco group below would capture the helper as one of its
+            // dependencies, and the entry, which needs the helper to load any
+            // route, would then preload all of Monaco on every page. Claiming
+            // the helper first keeps it in a chunk of its own.
+            {
+              name: 'vite-preload-helper',
+              test: /vite\/preload-helper/,
+              priority: 1,
+            },
             {
               name: 'react-vendor',
               test: /node_modules\/(react|react-dom)\//,
